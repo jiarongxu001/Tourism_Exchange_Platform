@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: tourism-exchange-platform
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/tourism_platform?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: root
+
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-DD HH:mm:ss
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.tourism.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+jwt:
+  secret: TourismExchangePlatformSecretKeyForJWTTokenGeneration2024
+  expiration: 604800000  # 7 days in milliseconds

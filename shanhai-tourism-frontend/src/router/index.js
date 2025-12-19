@@ -1,4 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useUserStore } from '@/store/user'
+import { ElMessage } from 'element-plus'
 
 const routes = [
   {
@@ -68,21 +70,54 @@ const router = createRouter({
   routes
 })
 
+// 白名单：无需登录即可访问的页面
+const whiteList = ['/login', '/register', '/']
+
 // 路由守卫
 router.beforeEach((to, from, next) => {
   // 设置页面标题
   document.title = to.meta.title ? `${to.meta.title} - 山海旅游` : '山海旅游交流平台'
 
-  // 检查是否需要登录
-  if (to.meta.requiresAuth) {
-    const token = localStorage.getItem('token')
-    if (!token) {
-      next({ name: 'Login', query: { redirect: to.fullPath } })
-      return
+  const userStore = useUserStore()
+  const hasToken = userStore.token
+
+  if (hasToken) {
+    // 已登录
+    if (to.path === '/login' || to.path === '/register') {
+      // 已登录状态访问登录页，重定向到首页
+      next({ path: '/' })
+    } else {
+      // 检查是否有用户信息
+      if (!userStore.userId) {
+        // Token存在但用户信息不存在，可能是刷新页面，尝试重新获取用户信息
+        // 这里简单处理，实际项目中可以调用API获取用户信息
+        next()
+      } else {
+        next()
+      }
+    }
+  } else {
+    // 未登录
+    if (whiteList.includes(to.path)) {
+      // 在白名单中，直接放行
+      next()
+    } else {
+      // 不在白名单中，检查是否需要登录
+      if (to.meta.requiresAuth) {
+        ElMessage.warning('请先登录')
+        next({ path: '/login', query: { redirect: to.fullPath } })
+      } else {
+        // 不需要登录也可访问
+        next()
+      }
     }
   }
+})
 
-  next()
+// 路由错误处理
+router.onError((error) => {
+  console.error('路由错误:', error)
+  ElMessage.error('页面加载失败，请刷新重试')
 })
 
 export default router

@@ -62,6 +62,70 @@ const routes = [
     name: 'History',
     component: () => import('@/views/user/History.vue'),
     meta: { title: '浏览历史', requiresAuth: true }
+  },
+  // 管理员路由
+  {
+    path: '/admin',
+    component: () => import('@/layouts/AdminLayout.vue'),
+    meta: { requiresAuth: true, requiresRole: 3 }, // roleId=3是管理员
+    children: [
+      {
+        path: 'dashboard',
+        name: 'AdminDashboard',
+        component: () => import('@/views/admin/Dashboard.vue'),
+        meta: { title: '数据统计' }
+      },
+      {
+        path: 'users',
+        name: 'AdminUsers',
+        component: () => import('@/views/admin/UserManagement.vue'),
+        meta: { title: '用户管理' }
+      },
+      {
+        path: 'attractions',
+        name: 'AdminAttractions',
+        component: () => import('@/views/admin/AttractionAudit.vue'),
+        meta: { title: '景点审核' }
+      },
+      {
+        path: 'posts',
+        name: 'AdminPosts',
+        component: () => import('@/views/admin/PostAudit.vue'),
+        meta: { title: '帖子审核' }
+      },
+      {
+        path: 'categories',
+        name: 'AdminCategories',
+        component: () => import('@/views/admin/CategoryManagement.vue'),
+        meta: { title: '分类管理' }
+      }
+    ]
+  },
+  // 景区负责人路由
+  {
+    path: '/manager',
+    component: () => import('@/layouts/ManagerLayout.vue'),
+    meta: { requiresAuth: true, requiresRole: 2 }, // roleId=2是景区负责人
+    children: [
+      {
+        path: 'attractions',
+        name: 'ManagerAttractions',
+        component: () => import('@/views/manager/AttractionManagement.vue'),
+        meta: { title: '我的景点' }
+      },
+      {
+        path: 'comments',
+        name: 'ManagerComments',
+        component: () => import('@/views/manager/CommentManagement.vue'),
+        meta: { title: '评论管理' }
+      },
+      {
+        path: 'topics',
+        name: 'ManagerTopics',
+        component: () => import('@/views/manager/TopicManagement.vue'),
+        meta: { title: '话题活动' }
+      }
+    ]
   }
 ]
 
@@ -87,6 +151,16 @@ router.beforeEach((to, from, next) => {
       // 已登录状态访问登录页，重定向到首页
       next({ path: '/' })
     } else {
+      // 检查是否有角色权限要求
+      if (to.meta.requiresRole) {
+        const userRole = userStore.user?.roleId
+        if (userRole !== to.meta.requiresRole) {
+          ElMessage.error('您没有权限访问该页面')
+          next({ path: '/' })
+          return
+        }
+      }
+
       // 检查是否有用户信息
       if (!userStore.userId) {
         // Token存在但用户信息不存在，可能是刷新页面，尝试重新获取用户信息

@@ -49,20 +49,38 @@
           <p>发现中国最美的风景，记录你的旅行故事</p>
         </div>
 
-        <!-- 热门景点 -->
-        <div class="section">
-          <h3 class="section-title">热门景点</h3>
-          <el-row :gutter="20">
-            <el-col :span="6" v-for="i in 4" :key="i">
-              <el-card :body-style="{ padding: '0px' }" shadow="hover">
+        <!-- 个性化推荐区 -->
+        <div class="section" v-if="userStore.isLoggedIn && recommendedAttractions.length > 0">
+          <div class="section-header">
+            <h3 class="section-title">为你推荐</h3>
+            <el-button text @click="refreshRecommendations">
+              <el-icon><Refresh /></el-icon>
+              换一批
+            </el-button>
+          </div>
+          <el-row :gutter="20" v-loading="loadingRecommendations">
+            <el-col :span="6" v-for="attraction in recommendedAttractions" :key="attraction.id">
+              <el-card
+                :body-style="{ padding: '0px' }"
+                shadow="hover"
+                class="attraction-card"
+                @click="toAttractionDetail(attraction.id)"
+              >
                 <div class="attraction-image">
-                  <img src="https://via.placeholder.com/300x200" alt="景点图片" />
+                  <img
+                    :src="getFirstImage(attraction.images) || 'https://via.placeholder.com/300x200'"
+                    :alt="attraction.name"
+                  />
+                  <div class="recommend-badge">
+                    <el-tag type="warning" size="small">{{ attraction.reason }}</el-tag>
+                  </div>
                 </div>
                 <div style="padding: 14px">
-                  <h4>景点名称</h4>
+                  <h4>{{ attraction.name }}</h4>
+                  <p class="attraction-desc">{{ truncate(attraction.description, 40) }}</p>
                   <div class="card-footer">
-                    <span class="location">📍 北京市</span>
-                    <span class="rating">⭐ 4.8</span>
+                    <span class="location">📍 {{ attraction.province }} {{ attraction.city }}</span>
+                    <span class="rating">⭐ {{ attraction.rating || '5.0' }}</span>
                   </div>
                 </div>
               </el-card>
@@ -70,18 +88,30 @@
           </el-row>
         </div>
 
-        <!-- 热门帖子 -->
+        <!-- 热门景点 -->
         <div class="section">
-          <h3 class="section-title">热门帖子</h3>
-          <el-row :gutter="20">
-            <el-col :span="6" v-for="i in 4" :key="i">
-              <el-card shadow="hover">
-                <h4>帖子标题</h4>
-                <p class="post-excerpt">这是帖子的摘要内容...</p>
-                <div class="post-meta">
-                  <span>👍 128</span>
-                  <span>💬 32</span>
-                  <span>⏰ 2小时前</span>
+          <h3 class="section-title">热门景点</h3>
+          <el-row :gutter="20" v-loading="loadingHot">
+            <el-col :span="6" v-for="attraction in hotAttractions" :key="attraction.id">
+              <el-card
+                :body-style="{ padding: '0px' }"
+                shadow="hover"
+                class="attraction-card"
+                @click="toAttractionDetail(attraction.id)"
+              >
+                <div class="attraction-image">
+                  <img
+                    :src="getFirstImage(attraction.images) || 'https://via.placeholder.com/300x200'"
+                    :alt="attraction.name"
+                  />
+                </div>
+                <div style="padding: 14px">
+                  <h4>{{ attraction.name }}</h4>
+                  <p class="attraction-desc">{{ truncate(attraction.description, 40) }}</p>
+                  <div class="card-footer">
+                    <span class="location">📍 {{ attraction.province }} {{ attraction.city }}</span>
+                    <span class="rating">⭐ {{ attraction.rating || '5.0' }}</span>
+                  </div>
                 </div>
               </el-card>
             </el-col>
@@ -98,14 +128,81 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/user'
+import { getPersonalizedRecommendations, getHotRecommendations } from '@/api/recommend'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 const userStore = useUserStore()
 const activeMenu = ref('/')
+
+// 推荐数据
+const recommendedAttractions = ref([])
+const hotAttractions = ref([])
+const loadingRecommendations = ref(false)
+const loadingHot = ref(false)
+
+// 加载个性化推荐
+const loadRecommendations = async () => {
+  if (!userStore.isLoggedIn) return
+
+  loadingRecommendations.value = true
+  try {
+    const res = await getPersonalizedRecommendations(8)
+    if (res.code === 200 && res.data) {
+      recommendedAttractions.value = res.data
+    }
+  } catch (error) {
+    console.error('加载推荐失败:', error)
+  } finally {
+    loadingRecommendations.value = false
+  }
+}
+
+// 加载热门景点
+const loadHotAttractions = async () => {
+  loadingHot.value = true
+  try {
+    const res = await getHotRecommendations(8)
+    if (res.code === 200 && res.data) {
+      hotAttractions.value = res.data
+    }
+  } catch (error) {
+    console.error('加载热门景点失败:', error)
+  } finally {
+    loadingHot.value = false
+  }
+}
+
+// 刷新推荐
+const refreshRecommendations = () => {
+  loadRecommendations()
+}
+
+// 跳转到景点详情
+const toAttractionDetail = (id) => {
+  router.push(`/attractions/${id}`)
+}
+
+// 获取第一张图片
+const getFirstImage = (images) => {
+  if (!images) return null
+  try {
+    const imageList = JSON.parse(images)
+    return imageList && imageList.length > 0 ? imageList[0] : null
+  } catch {
+    return null
+  }
+}
+
+// 截断文本
+const truncate = (text, length) => {
+  if (!text) return ''
+  const plainText = text.replace(/<[^>]*>/g, '')
+  return plainText.length > length ? plainText.substring(0, length) + '...' : plainText
+}
 
 const toLogin = () => router.push('/login')
 const toRegister = () => router.push('/register')
@@ -118,6 +215,11 @@ const handleLogout = () => {
   ElMessage.success('已退出登录')
   router.push('/')
 }
+
+onMounted(() => {
+  loadRecommendations()
+  loadHotAttractions()
+})
 </script>
 
 <style scoped lang="scss">
@@ -197,10 +299,26 @@ const handleLogout = () => {
 .section {
   margin-bottom: 40px;
 
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
   .section-title {
     font-size: 24px;
-    margin-bottom: 20px;
+    margin: 0;
     color: #303133;
+  }
+}
+
+.attraction-card {
+  cursor: pointer;
+  transition: transform 0.3s;
+
+  &:hover {
+    transform: translateY(-5px);
   }
 }
 
@@ -208,12 +326,31 @@ const handleLogout = () => {
   width: 100%;
   height: 200px;
   overflow: hidden;
+  position: relative;
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
+
+  .recommend-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+}
+
+.attraction-desc {
+  color: #606266;
+  font-size: 14px;
+  margin: 10px 0;
+  height: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .card-footer {

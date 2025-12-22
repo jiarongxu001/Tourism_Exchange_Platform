@@ -45,7 +45,8 @@ Tourism_Exchange_Platform/
 │   │   │   │   ├── attraction/       # 景点管理模块
 │   │   │   │   ├── community/        # 社区交流模块
 │   │   │   │   ├── recommend/        # 推荐模块
-│   │   │   │   └── collection/       # 收藏与历史模块
+│   │   │   │   ├── collection/       # 收藏与历史模块
+│   │   │   │   └── admin/            # 管理后台模块
 │   │   │   └── resources/
 │   │   │       ├── application.yml
 │   │   │       ├── application-dev.yml
@@ -59,11 +60,17 @@ Tourism_Exchange_Platform/
 │   │   ├── api/                      # API接口
 │   │   ├── assets/                   # 静态资源
 │   │   ├── components/               # 公共组件
+│   │   ├── layouts/                  # 布局组件
 │   │   ├── router/                   # 路由配置
-│   │   ├── store/                    # 状态管理
+│   │   ├── stores/                   # 状态管理
 │   │   ├── styles/                   # 样式文件
 │   │   ├── utils/                    # 工具函数
 │   │   ├── views/                    # 页面视图
+│   │   │   ├── admin/                # 管理员页面
+│   │   │   ├── manager/              # 景区负责人页面
+│   │   │   ├── attraction/           # 景点页面
+│   │   │   ├── community/            # 社区页面
+│   │   │   └── user/                 # 用户中心页面
 │   │   ├── App.vue
 │   │   └── main.js
 │   ├── index.html
@@ -74,7 +81,9 @@ Tourism_Exchange_Platform/
 │   └── schema.sql
 │
 └── docs/                             # 项目文档
-    └── architecture.md
+    ├── architecture.md               # 架构设计文档
+    ├── API.md                        # API接口文档
+    └── DEPLOYMENT.md                 # 部署文档
 ```
 
 ## 核心功能模块
@@ -108,6 +117,20 @@ Tourism_Exchange_Platform/
 - 帖子收藏
 - 浏览历史记录
 - 收藏夹管理
+
+### 6. 管理后台模块
+
+#### 管理员功能
+- 用户管理：查看用户列表、禁用/启用用户
+- 景点审核：审核景点发布、通过/拒绝申请
+- 帖子审核：内容审核、管理不当言论
+- 数据统计：用户统计、访问统计图表、增长趋势分析
+- 分类管理：景点分类CRUD、排序管理
+
+#### 景区负责人功能
+- 我的景点管理：创建/编辑/删除景点、提交审核
+- 景点评论管理：查看评论、回复用户、删除不当评论
+- 话题活动发布：发布景区活动、优惠信息、特色推荐
 
 ## 快速开始
 
@@ -195,6 +218,7 @@ npm run build
 - `tb_browse_history` - 浏览历史表
 - `tb_user_preference` - 用户偏好表
 - `tb_recommendation` - 推荐记录表
+- `tb_category` - 景点分类表
 
 ## 开发规范
 
@@ -241,10 +265,57 @@ npm run build
 - 项目地址：https://github.com/your-org/shanhai-tourism
 - 问题反馈：https://github.com/your-org/shanhai-tourism/issues
 
+## 功能特性
+
+✨ **用户体验**
+- 个性化推荐算法，精准匹配用户兴趣
+- 响应式设计，支持多端访问
+- 实时搜索和筛选功能
+- 图片预览和画廊功能
+
+🔐 **权限管理**
+- 基于角色的访问控制 (RBAC)
+- JWT Token 身份认证
+- 细粒度的路由权限控制
+
+📊 **数据可视化**
+- ECharts 访问趋势图表
+- 实时数据统计看板
+- 多维度数据分析
+
+🎯 **智能推荐**
+- 多算法融合推荐引擎
+- 协同过滤推荐
+- 基于内容的推荐
+- 冷启动问题处理
+
+## 文档
+
+- [API 接口文档](./docs/API.md)
+- [部署文档](./docs/DEPLOYMENT.md)
+- [架构设计](./docs/architecture.md)
+
 ## 更新日志
 
-### v1.0.0 (2024-12-18)
+### v1.0.0 (2024-12-22)
 
-- 初始版本发布
-- 完成基础框架搭建
-- 实现核心模块基础功能
+#### 新增功能
+- ✅ 用户认证系统（注册、登录、JWT）
+- ✅ 景点管理模块（CRUD、搜索、筛选）
+- ✅ 社区交流模块（发帖、评论、点赞）
+- ✅ 收藏与浏览历史功能
+- ✅ 个性化推荐系统
+  - 基于浏览历史推荐
+  - 基于收藏偏好推荐
+  - 协同过滤推荐
+  - 热门景点推荐
+  - 相似景点推荐
+- ✅ 管理后台功能
+  - 管理员：用户管理、内容审核、数据统计、分类管理
+  - 景区负责人：景点管理、评论管理、话题活动
+
+#### 技术优化
+- 多算法加权融合推荐引擎
+- 权限控制和路由守卫
+- 数据可视化图表
+- 响应式布局设计

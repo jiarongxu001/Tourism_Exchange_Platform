@@ -215,6 +215,24 @@ CREATE TABLE `tb_recommendation` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='推荐记录表';
 
 -- ====================================
+-- 11. 景点分类表
+-- ====================================
+CREATE TABLE `tb_category` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '分类ID',
+  `name` VARCHAR(50) NOT NULL COMMENT '分类名称',
+  `icon` VARCHAR(50) DEFAULT NULL COMMENT '分类图标',
+  `description` VARCHAR(200) DEFAULT NULL COMMENT '分类描述',
+  `sort_order` INT DEFAULT 0 COMMENT '排序号',
+  `status` TINYINT NOT NULL DEFAULT 1 COMMENT '状态：0-禁用，1-启用',
+  `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `deleted` TINYINT NOT NULL DEFAULT 0 COMMENT '逻辑删除',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_name` (`name`),
+  KEY `idx_sort_order` (`sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='景点分类表';
+
+-- ====================================
 -- 初始化角色数据
 -- ====================================
 INSERT INTO `tb_role` (`id`, `role_name`, `role_code`, `description`, `sort`) VALUES
@@ -228,6 +246,19 @@ INSERT INTO `tb_role` (`id`, `role_name`, `role_code`, `description`, `sort`) VA
 -- ====================================
 INSERT INTO `tb_user` (`username`, `password`, `nickname`, `role_id`) VALUES
 ('admin', '$2a$10$N.ZOn9G6/YLFixAOPMg/h.z7pCu6v2XyFDtC4q7AKfeCQS3Yq9xxy', '系统管理员', 1);
+
+-- ====================================
+-- 初始化景点分类数据
+-- ====================================
+INSERT INTO `tb_category` (`name`, `icon`, `description`, `sort_order`, `status`) VALUES
+('自然风光', 'Mountain', '山川湖海、自然景观', 1, 1),
+('历史文化', 'Office', '古迹遗址、文化景点', 2, 1),
+('主题乐园', 'TakeawayBox', '游乐园、主题公园', 3, 1),
+('城市观光', 'Location', '城市地标、都市景观', 4, 1),
+('休闲度假', 'Sunny', '度假村、温泉疗养', 5, 1),
+('红色旅游', 'Flag', '革命遗址、纪念场馆', 6, 1),
+('宗教文化', 'Reading', '寺庙道观、宗教圣地', 7, 1),
+('特色小镇', 'House', '古镇水乡、特色村落', 8, 1);
 
 -- ====================================
 -- 创建全文索引（用于搜索）
